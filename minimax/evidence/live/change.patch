@@ -1,0 +1,18 @@
+--- a/demo/catalog.py
++++ b/demo/catalog.py
+@@ -1,5 +1,13 @@
+-"""Small product catalog: the starting implementation lacks status filtering."""
++"""Small product catalog with category and status filtering."""
+ 
+ 
+ def list_products(products, category=None, status=None):
+-    return [dict(item) for item in products if category is None or item["category"] == category]
++    if status is not None and status not in ("active", "archived"):
++        raise ValueError("status must be None, 'active', or 'archived'")
++
++    return [
++        dict(item)
++        for item in products
++        if (category is None or item["category"] == category)
++        and (status is None or item.get("status") == status)
++    ]

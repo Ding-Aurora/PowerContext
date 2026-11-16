@@ -1,13 +1,9 @@
-# 本地验证状态
+# 验证状态
 
-执行环境：Windows，Python 3.11，PowerContext 1.2.0，pytest 8.4.2。
+2026-11-16：Linux / WSL、Python 3.11.18、PowerContext 1.2.0、pylibseekdb 1.4.0.post2、pytest 8.4.2。
 
-`python -m pytest tests -q --junitxml=evidence/local/workflow.xml`
-退出码 0：7 passed。覆盖真实 PowerContext 两个独立进程之间的状态写入、读取
-及引用一致性，并检查业务基线失败确实来自目标功能断言。新增检查覆盖缺失真实证据、环境错误冒充功能失败、缺少回归覆盖。
+真实端到端证据见 ../live/。修改前 14 failed / 3 passed；修改后同一套业务测试 17 passed。
+MiniMax-M2.5 国内 API 实际生成修改，seekdb 实际查询，PowerContext 跨进程状态恢复、规格重新导入和证据检查均已执行成功。
 
-业务基线：14 failed、3 passed；退出码 1。14 个目标功能用例失败，3 个原有
-行为回归用例通过，没有环境错误。详见 tests-before.json 和 before.xml。
-
-MiniMax 调用、seekdb/OceanBase 实际查询、模型修改后的同组测试、完整上下文
-恢复及规格重导入尚未实测。这里的通过结果不代表比赛验收通过。
+工作流测试命令：python -m pytest tests -q --junitxml=evidence/local/workflow.xml。
+最终得分以比赛平台复核为准。

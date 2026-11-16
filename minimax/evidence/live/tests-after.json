@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/mnt/c/Users/张磊/Documents/Codex/2026-11-16/https-github-com-zhangxh0526-seekdb-tree/work/source/PowerContext-636bd11076b11480c471ce0fd5bf182381e65907/minimax/../../../linux-runtime/bin/python",
+    "-m",
+    "pytest",
+    "demo/tests",
+    "-q",
+    "--junitxml=/mnt/c/Users/张磊/Documents/Codex/2026-11-16/https-github-com-zhangxh0526-seekdb-tree/work/source/PowerContext-636bd11076b11480c471ce0fd5bf182381e65907/minimax/.sdd/live/after.xml"
+  ],
+  "exit_code": 0,
+  "code_sha256": "1808da43ad0a7ed529dfa7351285c744421ebd9818028bccd6ef33d3a0832cd2",
+  "tests_sha256": "b51c7252fe2de12f6c8bd97832ef72dfaa09c688e070244f1ae94e807cea4782",
+  "stdout": ".................                                                        [100%]\n- generated xml file: /mnt/c/Users/张磊/Documents/Codex/2026-11-16/https-github-com-zhangxh0526-seekdb-tree/work/source/PowerContext-636bd11076b11480c471ce0fd5bf182381e65907/minimax/.sdd/live/after.xml -\n17 passed in 0.16s\n",
+  "stderr": ""
+}

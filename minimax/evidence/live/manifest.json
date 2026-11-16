@@ -1,0 +1,21 @@
+{
+  "status": "evidence-consistent",
+  "files": {
+    "ingest.json": "9e5070adb494c9bf4d0acb0f51e641fe9c78a4aeec6becf4092cfb7d221369f3",
+    "database-query.json": "5f425f65149c7d977ef3016a04dfc57d2a57933fd248cdf60ada01a30f89c6e7",
+    "context.json": "55ded5b84bcdc6ef9c91964922be5a544ffcd58deb530260a50dcad913a45ff9",
+    "minimax.json": "0ef7a7788e844cb0ad4e0a54b081c8b3bd2a58c37f95d898e7b9a5c58148de3f",
+    "before.py": "5366d7605fadf9be88caef6746f972c35bd319923e6055b577db7be485818fa0",
+    "after.py": "1808da43ad0a7ed529dfa7351285c744421ebd9818028bccd6ef33d3a0832cd2",
+    "change.patch": "29a6e9dc1122e03d09117c8229800bdcf14623e4c062a7e680fa87a1e2b5c23b",
+    "tests-before.json": "78e7b40bb4936f66bb5272fb1451f8fc94109874109d46228de8fa88061582bd",
+    "tests-after.json": "5bd709f0a494d046502fbaf5be920ec6743b769c4efca7e4fe5f2746e0bae1f4",
+    "before.xml": "3c702e7a6590cf0120a648c475d47d9843213485b1b905f0027b97cb5695f716",
+    "after.xml": "c889f860cdf259fded1399f196fa3d214d0615e192df271da6908b49b5de9438",
+    "state-written.json": "1835904c29bb2683beefea7c5afb1fc29111de44f82cc0cb5eb71d4fd34c34aa",
+    "state-verified.json": "816a254a873c2f63bbe24af93460e8777421b7e264711f1212d4db012be65e4f",
+    "resume.json": "55ded5b84bcdc6ef9c91964922be5a544ffcd58deb530260a50dcad913a45ff9",
+    "spec-update.json": "e0cf33096a64ef0bfe2ab7db8c9339aea4b5a46ce371743fc9f3f408ef5071eb"
+  },
+  "note": "Consistency checks do not replace clean-environment judge execution."
+}

@@ -9,6 +9,15 @@ import pymysql
 
 class DocumentStore:
     def __init__(self):
+        self.instance = None
+        local_directory = os.environ.get("SDD_SEEKDB_DIR")
+        if local_directory:
+            import pylibseekdb
+            self.instance = pylibseekdb.open(db_dir=local_directory)
+            options = self.instance.connection_options()
+            self.connection = pymysql.connect(database="test", charset="utf8mb4",
+                cursorclass=pymysql.cursors.DictCursor, **options)
+            return
         self.connection = pymysql.connect(
             host=os.environ.get("SDD_DB_HOST", "127.0.0.1"),
             port=int(os.environ.get("SDD_DB_PORT", "2881")),
@@ -24,6 +33,8 @@ class DocumentStore:
 
     def close(self):
         self.connection.close()
+        if self.instance is not None:
+            self.instance.close()
 
     def initialize(self):
         with self.connection.cursor() as cursor:

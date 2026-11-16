@@ -1,0 +1,14 @@
+{
+  "sql": "SELECT path, kind, content, sha256 FROM sdd_documents WHERE LOWER(content) LIKE %s OR LOWER(content) LIKE %s OR LOWER(content) LIKE %s OR LOWER(content) LIKE %s ORDER BY path",
+  "parameters": [
+    "%catalog%",
+    "%status%",
+    "%category%",
+    "%products%"
+  ],
+  "matched_sources": [
+    "demo/catalog.py",
+    "demo/specs/catalog.md",
+    "demo/tests/test_catalog.py"
+  ]
+}

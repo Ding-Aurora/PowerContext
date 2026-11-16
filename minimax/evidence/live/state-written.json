@@ -1,0 +1,24 @@
+{
+  "memory": {
+    "family": "memory",
+    "artifact_id": "memory",
+    "revision": 1
+  },
+  "entry": {
+    "citation": {
+      "memory_ref": {
+        "family": "memory",
+        "artifact_id": "memory",
+        "revision": 1
+      },
+      "entry_id": "mem_ent_af5e6a441fe84ae49621b476c25e8761",
+      "entry_version_id": "mem_ver_1a0b141a6c8246b9b9d657566f7bf144"
+    },
+    "version": 1,
+    "kind": "fact",
+    "text": "sdd_progress {\"done\": [\"context selected\", \"baseline verified\", \"MiniMax candidate generated\"], \"todo\": [\"review candidate\", \"apply candidate\", \"verify tests\"], \"baseline\": {\"exit_code\": 1, \"code_sha256\": \"5366d7605fadf9be88caef6746f972c35bd319923e6055b577db7be485818fa0\", \"tests_sha256\": \"b51c7252fe2de12f6c8bd97832ef72dfaa09c688e070244f1ae94e807cea4782\"}}",
+    "state": "active",
+    "source_refs": [],
+    "artifact_refs": []
+  }
+}

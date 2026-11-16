@@ -3,13 +3,19 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import shutil
 
 from sdd.__main__ import run_tests, validate_baseline
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_baseline_is_behavior_failure(tmp_path):
+def test_baseline_is_behavior_failure(tmp_path, monkeypatch):
+    from sdd import __main__ as workflow
+    isolated = tmp_path / "project"
+    shutil.copytree(ROOT / "demo", isolated / "demo")
+    shutil.copyfile(ROOT / "demo/baseline/catalog.py", isolated / "demo/catalog.py")
+    monkeypatch.setattr(workflow, "ROOT", isolated)
     record, report = run_tests(tmp_path, "before")
     validate_baseline(record, report)
     assert record["exit_code"] == 1

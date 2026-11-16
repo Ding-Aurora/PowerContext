@@ -1,0 +1,17 @@
+[
+  {
+    "path": "demo/specs/catalog.md",
+    "kind": "spec",
+    "sha256": "1847e7cb85cf80f7df6a508d32d021030c75e6380aed3b960e298d007d12f1a1"
+  },
+  {
+    "path": "demo/tests/test_catalog.py",
+    "kind": "test",
+    "sha256": "b51c7252fe2de12f6c8bd97832ef72dfaa09c688e070244f1ae94e807cea4782"
+  },
+  {
+    "path": "demo/catalog.py",
+    "kind": "code",
+    "sha256": "1808da43ad0a7ed529dfa7351285c744421ebd9818028bccd6ef33d3a0832cd2"
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "before_sha256": "1847e7cb85cf80f7df6a508d32d021030c75e6380aed3b960e298d007d12f1a1",
+  "after_sha256": "8243b80ed9e3981ace9a9462cf3fd6793142036057ffe572f0b2508b38595497",
+  "retrieved_updated_content": true,
+  "source": {
+    "path": "demo/specs/catalog.md",
+    "kind": "spec",
+    "content": "# Catalog contract\n\n## CAT-001 — Existing category behavior\n`list_products(products, category=None, status=None)` returns products in input\norder, optionally restricted by exact category. An unknown category returns [].\nDo not mutate the input. Return independent shallow copies of product dictionaries.\n\n## CAT-002 — Status filtering (target change)\nThe optional status parameter accepts None, \"active\", or \"archived\".\nNone preserves all products (including legacy rows with no status).\nAn explicit status returns only rows with that status. Rows with no status do\nnot match an explicit status. Combine category and status with AND.\nReject every other status with ValueError, even when products is empty.\n\n## CAT-003 — Verification\ndemo/tests/test_catalog.py::test_status_filter,\ntest_combined_filter, test_legacy_rows and test_invalid_status cover CAT-002.\nThe regression tests cover CAT-001: ordering, category, empty input and copies.\n\n\nVerification marker: SDD-UPDATE-179ca9a2af3d4aab9e3723f0a0bcf3e8\n",
+    "sha256": "8243b80ed9e3981ace9a9462cf3fd6793142036057ffe572f0b2508b38595497"
+  },
+  "query": {
+    "sql": "SELECT path, kind, content, sha256 FROM sdd_documents WHERE LOWER(content) LIKE %s ORDER BY path",
+    "parameters": [
+      "%sdd-update-179ca9a2af3d4aab9e3723f0a0bcf3e8%"
+    ],
+    "matched_sources": [
+      "demo/specs/catalog.md"
+    ]
+  }
+}

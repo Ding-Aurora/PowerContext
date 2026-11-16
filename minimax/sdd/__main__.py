@@ -26,6 +26,11 @@ def digest(path):
     return hashlib.sha256(path.read_text(encoding="utf-8").encode("utf-8")).hexdigest()
 
 
+def test_summary(record):
+    """Keep full output in evidence files, not in size-limited memory entries."""
+    return {key: record[key] for key in ("exit_code", "code_sha256", "tests_sha256")}
+
+
 def context(directory, task):
     store = DocumentStore()
     try:
@@ -103,7 +108,14 @@ def develop(directory, task):
                           json={"model": model, "messages": messages, "max_tokens": 4096}, timeout=180)
     response.raise_for_status()
     payload = response.json()
+    if payload.get("base_resp", {}).get("status_code", 0) != 0:
+        raise ValueError("MiniMax returned an API error: " + str(payload["base_resp"]))
     code = payload["choices"][0]["message"]["content"].strip()
+    if code.startswith("```") and code.endswith("```"):
+        code = "\n".join(code.splitlines()[1:-1])
+    # Some reasoning-enabled models put a visible thinking block before the code.
+    if "</think>" in code:
+        code = code.split("</think>", 1)[1].strip()
     if code.startswith("```") and code.endswith("```"):
         code = "\n".join(code.splitlines()[1:-1])
     ast.parse(code)
@@ -118,7 +130,7 @@ def develop(directory, task):
     # Generation and application are separate so the returned code can be inspected before execution.
     saved = state(directory / "powercontext", task["id"], {
         "done": ["context selected", "baseline verified", "MiniMax candidate generated"],
-        "todo": ["review candidate", "apply candidate", "verify tests"], "baseline": baseline,
+        "todo": ["review candidate", "apply candidate", "verify tests"], "baseline": test_summary(baseline),
     })
     write(directory / "state-written.json", saved)
 
@@ -134,7 +146,7 @@ def verify(directory, task):
     passed = results["exit_code"] == 0 and bool(list(report.iter("testcase"))) and not list(report.iter("skipped"))
     saved = state(directory / "powercontext", task["id"], {
         "done": ["MiniMax modification applied"],
-        "todo": [] if passed else ["fix failing tests"], "verification": results,
+        "todo": [] if passed else ["fix failing tests"], "verification": test_summary(results),
     })
     write(directory / "state-verified.json", saved)
     if not passed:

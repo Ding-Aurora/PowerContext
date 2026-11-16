@@ -3,10 +3,45 @@
 本项目基于 OceanBase `2026-competition-ecosystem` 分支
 `d647275c308e09b7b623f322a26f5c4e85734fb0`，资产均位于 `minimax/`。
 
-**当前状态：实现与本地验证，不是已完成的比赛验收。** 尚未提供 MiniMax
-凭据及 seekdb/OceanBase 服务，因此没有真实模型修改记录及数据库验收记录，
-不能据此声称六项全部通过或获得 20 分。业务文件当前保留修改前版本，真实
-MiniMax 运行后产生修改后快照和差异。不存在预制的模型响应或伪造成功日志。
+**当前状态：已完成一次真实端到端运行。** MiniMax-M2.5（国内 API）实际生成
+商品状态筛选修改；官方 pylibseekdb 1.4.0.post2 存储并查询工程资料；PowerContext
+1.2.0 保存并在新进程中恢复验证状态。相同业务测试修改前 14 failed / 3 passed，
+修改后 17 passed。规格更新重导入和证据一致性检查通过，记录见 `evidence/live/`。
+最终得分仍以比赛平台复核为准。提交的 `demo/catalog.py` 为模型修改后版本。
+
+### 已验证的本地数据库运行方式（Linux / WSL）
+
+```bash
+pip install -r requirements-local.txt
+export SDD_SEEKDB_DIR=/var/tmp/my-minimax-seekdb
+export MINIMAX_BASE_URL=https://api.minimaxi.com/v1
+# 通过环境变量设置 MINIMAX_API_KEY，不要提交密钥。
+cp demo/baseline/catalog.py demo/catalog.py
+python -m sdd ingest
+python -m sdd develop
+# 检查 .sdd/after.py 和 .sdd/change.patch 后应用
+cp .sdd/after.py demo/catalog.py
+python -m sdd verify
+python -m sdd ingest
+python -m sdd resume
+python -m sdd check-spec-update
+python -m sdd audit
+python -m sdd export --destination evidence/new-run
+```
+
+使用新的运行目录时，所有命令统一增加 `--run-dir .sdd/new-run`。
+`SDD_SEEKDB_DIR` 必须位于 Linux 本地持久文件系统；本次环境中 Windows 挂载盘
+无法启动 seekdb，`/tmp` 跨 WSL 运行未保留，故使用 `/var/tmp`。
+该模式通过官方 seekdb runtime 和 PyMySQL 连接真实数据库，不需要 Docker。
+未设置 `SDD_SEEKDB_DIR` 时仍使用下述外部数据库配置。
+
+验收现有修改（无需 MiniMax 密钥）可执行：
+
+```bash
+PYTHONPATH=demo python -m pytest demo/tests -q
+python -m pytest tests -q
+python -m sdd audit --run-dir evidence/live
+```
 
 ## 环境与初始化
 
@@ -127,4 +162,4 @@ MiniMax 只负责目标代码生成；适配器只允许写候选快照，人工
 本例业务代码、测试及适配模块为新编写。PowerContext 使用方式参考官方
 `examples/jupyter/01_memory_across_sessions.ipynb` 和 `_tutorial.py`（Apache-2.0）；
 本地 ASGI 生命周期集成用于避免额外常驻服务。开发使用了 OpenAI Codex；
-只有真实运行 `develop` 后，才能声称 MiniMax 参与目标修改。
+真实 MiniMax 开发记录现已保存在 `evidence/live/minimax.json`。
