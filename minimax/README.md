@@ -65,6 +65,21 @@ python -m sdd ingest
 python -m sdd resume
 ```
 
+完成上述真实运行后执行以下步骤，验证规格重新导入，并导出经过一致性检查的证据：
+
+```bash
+python -m sdd check-spec-update
+python -m sdd audit
+python -m sdd export --destination evidence/live
+```
+
+`check-spec-update` 临时添加唯一规格标记，实际写入并查询数据库，记录新旧哈希及
+查询结果，最后恢复原文件和索引。`resume` 自动保存 `resume.json`。
+`audit` 检查必需证据、相同测试哈希、代码快照、模型输出与重启后的记忆引用；
+缺少真实运行记录会失败，不会用本地测试代替真实验收。
+`export` 只复制明确列出的证据，不复制密钥或 PowerContext 状态数据库，且拒绝
+覆盖已有目录。导出后仍需审查请求上下文是否包含不应公开的业务资料。
+
 Windows 复制命令：`Copy-Item .sdd/after.py demo/catalog.py`。
 `verify` 要求测试文件哈希与修改前一致，运行同一套测试，将结果写入
 PowerContext。每条命令均为新进程；`resume` 创建新的 PowerContext 服务实例，

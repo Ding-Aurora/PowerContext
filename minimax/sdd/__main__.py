@@ -67,6 +67,15 @@ def validate_baseline(record, report):
         raise ValueError("Baseline has no target behavior failure")
     if any(case.find("failure") is not None for case in cases if "regression" in case.attrib["name"]):
         raise ValueError("Baseline regression tests must already pass")
+    targets = [case for case in cases if "regression" not in case.attrib["name"]]
+    regressions = [case for case in cases if "regression" in case.attrib["name"]]
+    if not regressions or not any(case.find("failure") is not None for case in targets):
+        raise ValueError("Require both regression coverage and a failing target test")
+    for case in targets:
+        failure = case.find("failure")
+        if failure is not None and any(marker in (failure.text or "") for marker in
+                                       ("ModuleNotFoundError", "ImportError", "SyntaxError")):
+            raise ValueError("Environment or syntax failure is not a target behavior failure")
 
 
 def develop(directory, task):
@@ -134,8 +143,9 @@ def verify(directory, task):
 
 def main():
     parser = argparse.ArgumentParser(description="SDD context module")
-    parser.add_argument("action", choices=["ingest", "context", "develop", "verify", "resume"])
+    parser.add_argument("action", choices=["ingest", "context", "develop", "verify", "resume", "check-spec-update", "audit", "export"])
     parser.add_argument("--run-dir", type=Path, default=ROOT / ".sdd")
+    parser.add_argument("--destination", type=Path)
     args = parser.parse_args()
     directory = args.run_dir.resolve()
     directory.mkdir(parents=True, exist_ok=True)
@@ -148,11 +158,47 @@ def main():
         finally:
             store.close()
     elif args.action in {"context", "resume"}:
-        print(json.dumps(context(directory, task), ensure_ascii=False, indent=2))
+        prepared = context(directory, task)
+        if args.action == "resume":
+            write(directory / "resume.json", prepared)
+        print(json.dumps(prepared, ensure_ascii=False, indent=2))
     elif args.action == "develop":
         develop(directory, task)
-    else:
+    elif args.action == "verify":
         verify(directory, task)
+    elif args.action == "check-spec-update":
+        check_spec_update(directory, task)
+    else:
+        from .acceptance import audit, export
+        if args.action == "export" and args.destination is None:
+            parser.error("export requires --destination")
+        result = audit(directory) if args.action == "audit" else export(directory, args.destination)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+
+
+def check_spec_update(directory, task):
+    """Exercise real reimport and retrieval, restoring the source and index afterwards."""
+    import uuid
+    path = ROOT / "demo/specs/catalog.md"
+    original = path.read_bytes()
+    before = digest(path)
+    marker = "SDD-UPDATE-" + uuid.uuid4().hex
+    store = DocumentStore()
+    try:
+        path.write_text(original.decode("utf-8") + "\n\nVerification marker: " + marker + "\n", encoding="utf-8")
+        store.ingest(ROOT)
+        rows, trace = store.search(marker)
+        found = next((row for row in rows if row["path"] == "demo/specs/catalog.md"), None)
+        if found is None or marker not in found["content"] or found["sha256"] != digest(path):
+            raise ValueError("Updated specification was not returned by the database")
+        write(directory / "spec-update.json", {"before_sha256": before, "after_sha256": digest(path),
+              "retrieved_updated_content": True, "source": found, "query": trace})
+    finally:
+        path.write_bytes(original)
+        try:
+            store.ingest(ROOT)
+        finally:
+            store.close()
 
 
 if __name__ == "__main__":
